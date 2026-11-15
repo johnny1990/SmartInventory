@@ -64,7 +64,7 @@ namespace SmartInventory.Application.Handlers
                 request.ProductId);
 
             if (product == null)
-                throw new Exception("Product not found.");
+                throw new KeyNotFoundException("Product not found.");
 
             // Store stock before the movement.
             var stockBefore = product.QuantityInStock;
@@ -82,7 +82,7 @@ namespace SmartInventory.Application.Handlers
                 case MovementType.StockOut:
 
                     if (product.QuantityInStock < request.Quantity)
-                        throw new Exception("Not enough stock.");
+                        throw new InvalidOperationException("Not enough stock.");
 
                     product.QuantityInStock -= request.Quantity;
 

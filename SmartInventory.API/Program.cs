@@ -9,6 +9,7 @@ using SmartInventory.Infrastructure.Interfaces;
 using SmartInventory.Infrastructure.Persistence;
 using SmartInventory.Infrastructure.Repositories;
 using SmartInventory.Infrastructure.Services;
+using SmartInventory.API.Exceptions;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -118,6 +119,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // // Configure the HTTP request pipeline & Enable Swagger in development environment
 if (app.Environment.IsDevelopment())
