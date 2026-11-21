@@ -108,10 +108,10 @@ namespace SmartInventory.Tests
         }
 
         [Test]
-        public void Handle_ProductNotFound_ShouldThrowException()
+        public void Handle_ProductNotFound_ShouldThrowKeyNotFoundException()
         {
             _productRepository
-                .Setup(x => x.GetByIdAsync(It.IsAny<Guid>()))
+                .Setup(x => x.GetByIdForUpdateAsync(It.IsAny<Guid>()))
                 .ReturnsAsync((Product?)null);
 
             var command = new CreateStockMovementCommand(
@@ -120,24 +120,20 @@ namespace SmartInventory.Tests
                 MovementType.StockIn,
                 "");
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = Assert.ThrowsAsync<KeyNotFoundException>(async () =>
                 await _handler.Handle(command, CancellationToken.None));
 
             Assert.That(ex!.Message, Is.EqualTo("Product not found."));
         }
 
         [Test]
-        public void Handle_NotEnoughStock_ShouldThrowException()
+        public void Handle_NotEnoughStock_ShouldThrowInvalidOperationException()
         {
             var product = new Product
             {
                 Id = Guid.NewGuid(),
                 QuantityInStock = 3
             };
-
-            _productRepository
-                .Setup(x => x.GetByIdAsync(product.Id))
-                .ReturnsAsync(product);
 
             _productRepository
                 .Setup(x => x.GetByIdForUpdateAsync(product.Id))
@@ -149,7 +145,7 @@ namespace SmartInventory.Tests
                 MovementType.StockOut,
                 "");
 
-            var ex = Assert.ThrowsAsync<Exception>(async () =>
+            var ex = Assert.ThrowsAsync<InvalidOperationException>(async () =>
                 await _handler.Handle(command, CancellationToken.None));
 
             Assert.That(ex!.Message, Is.EqualTo("Not enough stock."));

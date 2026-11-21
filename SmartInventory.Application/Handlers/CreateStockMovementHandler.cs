@@ -27,38 +27,9 @@ namespace SmartInventory.Application.Handlers
         }
 
         public async Task<Guid> Handle(
-    CreateStockMovementCommand request,
-    CancellationToken cancellationToken)
+            CreateStockMovementCommand request,
+            CancellationToken cancellationToken)
         {
-            // Validate movement quantity.
-            switch (request.MovementType)
-            {
-                case MovementType.StockIn:
-                case MovementType.StockOut:
-
-                    if (request.Quantity <= 0)
-                        throw new ArgumentOutOfRangeException(
-                            nameof(request.Quantity),
-                            "Stock-in and stock-out quantities must be greater than zero.");
-
-                    break;
-
-                case MovementType.Adjustment:
-
-                    if (request.Quantity < 0)
-                        throw new ArgumentOutOfRangeException(
-                            nameof(request.Quantity),
-                            "Adjustment quantity cannot be negative.");
-
-                    break;
-
-                default:
-
-                    throw new ArgumentException(
-                        "Invalid movement type.",
-                        nameof(request.MovementType));
-            }
-
             // Load the product as a tracked entity.
             var product = await _productRepository.GetByIdForUpdateAsync(
                 request.ProductId);

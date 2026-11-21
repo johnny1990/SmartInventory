@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿
+using FluentValidation;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace SmartInventory.API.Exceptions
@@ -18,6 +20,35 @@ namespace SmartInventory.API.Exceptions
             Exception exception,
             CancellationToken cancellationToken)
         {
+            if (exception is ValidationException validationException)
+            {
+                _logger.LogWarning(
+                    exception,
+                    "Request validation failed.");
+
+                var errors = validationException.Errors
+                    .GroupBy(error => error.PropertyName)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group.Select(error => error.ErrorMessage)
+                                      .ToArray());
+
+                var validationProblem = new ValidationProblemDetails(errors)
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Validation failed"
+                };
+
+                httpContext.Response.StatusCode =
+                    StatusCodes.Status400BadRequest;
+
+                await httpContext.Response.WriteAsJsonAsync(
+                    validationProblem,
+                    cancellationToken);
+
+                return true;
+            }
+
             _logger.LogError(
                 exception,
                 "An unexpected error occurred.");

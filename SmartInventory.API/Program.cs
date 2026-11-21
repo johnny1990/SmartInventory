@@ -1,15 +1,19 @@
 using FluentValidation;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using SmartInventory.API.Exceptions;
+using SmartInventory.Application.Behaviors;
+using SmartInventory.Application.Commands;
 using SmartInventory.Application.Handlers;
 using SmartInventory.Application.Validators;
 using SmartInventory.Infrastructure.Interfaces;
 using SmartInventory.Infrastructure.Persistence;
 using SmartInventory.Infrastructure.Repositories;
 using SmartInventory.Infrastructure.Services;
-using SmartInventory.API.Exceptions;
+using System.Reflection;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -90,8 +94,10 @@ builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
 // Register Validators
-builder.Services.AddValidatorsFromAssembly(
-    typeof(CreateProductCommandValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(CreateProductCommandValidator).Assembly);
+
+builder.Services.AddValidatorsFromAssembly(typeof(CreateProductCommand).Assembly);
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>),typeof(ValidationBehavior<,>));
 
 // Configure JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -118,10 +124,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-var app = builder.Build();
-
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+var app = builder.Build();
 
 // // Configure the HTTP request pipeline & Enable Swagger in development environment
 if (app.Environment.IsDevelopment())
@@ -130,6 +136,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
