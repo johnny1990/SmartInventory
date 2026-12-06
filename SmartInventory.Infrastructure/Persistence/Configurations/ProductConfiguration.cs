@@ -21,6 +21,9 @@ public class ProductConfiguration
             .HasMaxLength(50)
             .IsRequired();
 
+        builder.HasIndex(x => x.SKU)
+            .IsUnique();
+
         builder.Property(x => x.Price)
             .HasPrecision(18, 2);
 

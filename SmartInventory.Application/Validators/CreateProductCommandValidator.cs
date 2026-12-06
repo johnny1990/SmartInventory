@@ -1,28 +1,33 @@
-﻿using FluentValidation;
+﻿
+using FluentValidation;
 using SmartInventory.Application.Commands;
+using SmartInventory.Infrastructure.Interfaces;
 
 namespace SmartInventory.Application.Validators
 {
     public class CreateProductCommandValidator
         : AbstractValidator<CreateProductCommand>
     {
-        public CreateProductCommandValidator()
+        public CreateProductCommandValidator(
+            IProductRepository productRepository,
+            ICategoryRepository categoryRepository)
         {
             RuleFor(x => x.Name)
+                .Cascade(CascadeMode.Stop)
                 .NotEmpty()
                 .WithMessage("Product name is required.")
-                .Must(name => !string.IsNullOrWhiteSpace(name))
-                .WithMessage("Product name cannot contain only whitespace.")
                 .MaximumLength(200)
                 .WithMessage("Product name cannot exceed 200 characters.");
 
             RuleFor(x => x.SKU)
+                .Cascade(CascadeMode.Stop)
                 .NotEmpty()
                 .WithMessage("SKU is required.")
-                .Must(sku => !string.IsNullOrWhiteSpace(sku))
-                .WithMessage("SKU cannot contain only whitespace.")
                 .MaximumLength(50)
-                .WithMessage("SKU cannot exceed 50 characters.");
+                .WithMessage("SKU cannot exceed 50 characters.")
+                .MustAsync(async (sku, cancellationToken) =>
+                    !await productRepository.ExistsBySkuAsync(sku))
+                .WithMessage("A product with this SKU already exists.");
 
             RuleFor(x => x.Price)
                 .GreaterThan(0)
@@ -33,8 +38,12 @@ namespace SmartInventory.Application.Validators
                 .WithMessage("Initial stock quantity cannot be negative.");
 
             RuleFor(x => x.CategoryId)
+                .Cascade(CascadeMode.Stop)
                 .NotEmpty()
-                .WithMessage("Category ID is required.");
+                .WithMessage("Category ID is required.")
+                .MustAsync(async (categoryId, cancellationToken) =>
+                    await categoryRepository.GetByIdAsync(categoryId) != null)
+                .WithMessage("The specified category does not exist.");
         }
     }
 }

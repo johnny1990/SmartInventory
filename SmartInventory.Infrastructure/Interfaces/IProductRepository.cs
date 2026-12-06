@@ -11,6 +11,7 @@ namespace SmartInventory.Infrastructure.Interfaces
 
         Task<Product?> GetByIdAsync(Guid id);
         Task<Product?> GetByIdForUpdateAsync(Guid id);
+        Task<bool> ExistsBySkuAsync(string sku, Guid? excludeProductId = null);
 
         Task SaveChangesAsync();
     }

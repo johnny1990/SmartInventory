@@ -93,6 +93,20 @@ namespace SmartInventory.Infrastructure.Repositories
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 
+        public async Task<bool> ExistsBySkuAsync(string sku, Guid? excludeProductId = null)
+        {
+            var query = _context.Products
+                .Where(x => x.SKU == sku);
+
+            if (excludeProductId.HasValue)
+            {
+                query = query.Where(
+                    x => x.Id != excludeProductId.Value);
+            }
+
+            return await query.AnyAsync();
+        }
+
         public async Task SaveChangesAsync()
         {
             await _context.SaveChangesAsync();

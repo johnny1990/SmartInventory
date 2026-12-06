@@ -1,13 +1,15 @@
 ﻿
 using FluentValidation;
 using SmartInventory.Application.Commands;
+using SmartInventory.Infrastructure.Interfaces;
 
 namespace SmartInventory.Application.Validators
 {
     public class UpdateProductCommandValidator
         : AbstractValidator<UpdateProductCommand>
     {
-        public UpdateProductCommandValidator()
+        public UpdateProductCommandValidator(
+            IProductRepository productRepository)
         {
             RuleFor(x => x.Id)
                 .NotEmpty()
@@ -25,7 +27,12 @@ namespace SmartInventory.Application.Validators
                 .NotEmpty()
                 .WithMessage("SKU is required.")
                 .MaximumLength(50)
-                .WithMessage("SKU cannot exceed 50 characters.");
+                .WithMessage("SKU cannot exceed 50 characters.")
+                .MustAsync(async (command, sku, cancellationToken) =>
+                    !await productRepository.ExistsBySkuAsync(
+                        sku,
+                        command.Id))
+                .WithMessage("Another product already uses this SKU.");
 
             RuleFor(x => x.Price)
                 .GreaterThan(0)
