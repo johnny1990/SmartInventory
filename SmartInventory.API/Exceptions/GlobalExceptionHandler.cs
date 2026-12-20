@@ -1,5 +1,4 @@
-﻿
-using FluentValidation;
+﻿using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -22,10 +21,35 @@ namespace SmartInventory.API.Exceptions
             Exception exception,
             CancellationToken cancellationToken)
         {
+            // Handle optimistic concurrency conflicts.
+            if (exception is DbUpdateConcurrencyException)
+            {
+                _logger.LogWarning(
+                    exception,
+                    "A database concurrency conflict occurred.");
+
+                var conflictDetails = new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Concurrency conflict",
+                    Detail = "The product was modified by another request. Please reload and try again."
+                };
+
+                httpContext.Response.StatusCode =
+                    StatusCodes.Status409Conflict;
+
+                await httpContext.Response.WriteAsJsonAsync(
+                    conflictDetails,
+                    cancellationToken);
+
+                return true;
+            }
+
+            // Handle database unique constraint violations.
             if (exception is DbUpdateException dbUpdateException &&
-    dbUpdateException.InnerException is SqlException sqlException &&
-    (sqlException.Number == 2601 ||
-     sqlException.Number == 2627))
+                dbUpdateException.InnerException is SqlException sqlException &&
+                (sqlException.Number == 2601 ||
+                 sqlException.Number == 2627))
             {
                 _logger.LogWarning(
                     exception,
@@ -48,6 +72,7 @@ namespace SmartInventory.API.Exceptions
                 return true;
             }
 
+            // Log remaining exceptions.
             _logger.LogError(
                 exception,
                 "An unexpected error occurred.");

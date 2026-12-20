@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿
+using MediatR;
 using SmartInventory.Application.Commands;
 using SmartInventory.Infrastructure.Interfaces;
 
@@ -9,8 +10,6 @@ namespace SmartInventory.Application.Handlers
         private readonly IProductRepository _repository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuditRepository _auditRepository;
-
-
         public UpdateProductHandler(
             IProductRepository repository,
             IUnitOfWork unitOfWork,
@@ -33,13 +32,13 @@ namespace SmartInventory.Application.Handlers
             product.Name = request.Name;
             product.SKU = request.SKU;
             product.Price = request.Price;
-            product.QuantityInStock = request.QuantityInStock;
-
 
             await _auditRepository.LogAsync(
                 "Update",
                 "Product",
-                $"Product updated (Id: {request.Id}): {product.Name}, SKU: {product.SKU}, Price: {product.Price}, QuantityInStock: {product.QuantityInStock}");
+                $"Product updated (Id: {request.Id}): " +
+                $"Name: {product.Name}, SKU: {product.SKU}, " +
+                $"Price: {product.Price}");
 
             await _unitOfWork.SaveChangesAsync();
 

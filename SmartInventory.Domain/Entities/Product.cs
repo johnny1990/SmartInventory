@@ -11,6 +11,7 @@ public class Product : BaseEntity
     public decimal Price { get; set; }
 
     public int QuantityInStock { get; set; }
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
     public Guid CategoryId { get; set; }
 

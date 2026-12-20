@@ -60,7 +60,10 @@ namespace SmartInventory.API.Controllers
 
             var result = await _mediator.Send(command);
 
-            return Ok(result);
+            if (!result)
+                return NotFound();
+
+            return NoContent();
         }
 
         [Authorize(Roles = "Admin")]
