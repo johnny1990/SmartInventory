@@ -10,6 +10,10 @@ public class StockMovementDto
 
     public int Quantity { get; set; }
 
+    public int StockBefore { get; set; }
+
+    public int StockAfter { get; set; }
+
     public string MovementType { get; set; } = string.Empty;
 
     public string? Notes { get; set; }

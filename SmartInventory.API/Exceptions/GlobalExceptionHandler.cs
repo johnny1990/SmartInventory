@@ -21,6 +21,38 @@ namespace SmartInventory.API.Exceptions
             Exception exception,
             CancellationToken cancellationToken)
         {
+            // Handle FluentValidation errors.
+            if (exception is ValidationException validationException)
+            {
+                _logger.LogWarning(
+                    exception,
+                    "Request validation failed.");
+
+                var errors = validationException.Errors
+                    .GroupBy(x => x.PropertyName)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group
+                            .Select(x => x.ErrorMessage)
+                            .ToArray());
+
+                var validationDetails = new ValidationProblemDetails(errors)
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Validation failed",
+                    Detail = "One or more validation errors occurred."
+                };
+
+                httpContext.Response.StatusCode =
+                    StatusCodes.Status400BadRequest;
+
+                await httpContext.Response.WriteAsJsonAsync(
+                    validationDetails,
+                    cancellationToken);
+
+                return true;
+            }
+
             // Handle optimistic concurrency conflicts.
             if (exception is DbUpdateConcurrencyException)
             {

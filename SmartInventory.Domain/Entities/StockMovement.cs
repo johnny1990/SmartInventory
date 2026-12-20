@@ -11,6 +11,10 @@ public class StockMovement : BaseEntity
 
     public int Quantity { get; set; }
 
+    public int StockBefore { get; set; }
+
+    public int StockAfter { get; set; }
+
     public MovementType MovementType { get; set; }
 
     public string? Notes { get; set; }

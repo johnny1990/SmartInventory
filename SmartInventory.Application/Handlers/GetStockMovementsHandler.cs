@@ -30,6 +30,8 @@ namespace SmartInventory.Application.Handlers
                 ProductId = x.ProductId,
                 ProductName = x.Product.Name,
                 Quantity = x.Quantity,
+                StockBefore = x.StockBefore,
+                StockAfter = x.StockAfter,
                 MovementType = x.MovementType.ToString(),
                 Notes = x.Notes,
                 CreatedAt = x.CreatedAt

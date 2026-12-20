@@ -75,6 +75,8 @@ namespace SmartInventory.Application.Handlers
                 Id = Guid.NewGuid(),
                 ProductId = request.ProductId,
                 Quantity = request.Quantity,
+                StockBefore = stockBefore,
+                StockAfter = stockAfter,
                 MovementType = request.MovementType,
                 Notes = request.Notes,
                 CreatedAt = DateTime.UtcNow
