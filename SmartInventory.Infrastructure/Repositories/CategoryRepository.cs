@@ -47,5 +47,11 @@ namespace SmartInventory.Infrastructure.Repositories
 
             return Task.CompletedTask;
         }
+
+        public async Task<bool> HasProductsAsync(Guid categoryId)
+        {
+            return await _context.Products
+                .AnyAsync(p => p.CategoryId == categoryId);
+        }
     }
 }

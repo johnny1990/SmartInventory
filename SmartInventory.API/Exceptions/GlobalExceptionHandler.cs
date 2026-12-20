@@ -2,6 +2,8 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace SmartInventory.API.Exceptions
 {
@@ -20,30 +22,27 @@ namespace SmartInventory.API.Exceptions
             Exception exception,
             CancellationToken cancellationToken)
         {
-            if (exception is ValidationException validationException)
+            if (exception is DbUpdateException dbUpdateException &&
+    dbUpdateException.InnerException is SqlException sqlException &&
+    (sqlException.Number == 2601 ||
+     sqlException.Number == 2627))
             {
                 _logger.LogWarning(
                     exception,
-                    "Request validation failed.");
+                    "A database unique constraint violation occurred.");
 
-                var errors = validationException.Errors
-                    .GroupBy(error => error.PropertyName)
-                    .ToDictionary(
-                        group => group.Key,
-                        group => group.Select(error => error.ErrorMessage)
-                                      .ToArray());
-
-                var validationProblem = new ValidationProblemDetails(errors)
+                var conflictDetails = new ProblemDetails
                 {
-                    Status = StatusCodes.Status400BadRequest,
-                    Title = "Validation failed"
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Conflict",
+                    Detail = "A record with the same unique value already exists."
                 };
 
                 httpContext.Response.StatusCode =
-                    StatusCodes.Status400BadRequest;
+                    StatusCodes.Status409Conflict;
 
                 await httpContext.Response.WriteAsJsonAsync(
-                    validationProblem,
+                    conflictDetails,
                     cancellationToken);
 
                 return true;

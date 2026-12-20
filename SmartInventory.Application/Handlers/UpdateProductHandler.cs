@@ -25,7 +25,7 @@ namespace SmartInventory.Application.Handlers
             UpdateProductCommand request,
             CancellationToken cancellationToken)
         {
-            var product = await _repository.GetByIdAsync(request.Id);
+            var product = await _repository.GetByIdForUpdateAsync(request.Id);
 
             if (product == null)
                 return false;

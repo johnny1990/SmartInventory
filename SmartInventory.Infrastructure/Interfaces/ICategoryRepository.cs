@@ -13,5 +13,7 @@ namespace SmartInventory.Infrastructure.Interfaces
         Task UpdateAsync(Category category);
 
         Task DeleteAsync(Category category);
+
+        Task<bool> HasProductsAsync(Guid categoryId);
     }
 }
