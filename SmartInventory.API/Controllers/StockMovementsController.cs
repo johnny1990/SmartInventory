@@ -19,11 +19,9 @@ namespace SmartInventory.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get()
+        public async Task<IActionResult> Get([FromQuery] GetStockMovementsQuery query)
         {
-            var result =
-                await _mediator.Send(new GetStockMovementsQuery());
-
+            var result = await _mediator.Send(query);
             return Ok(result);
         }
 

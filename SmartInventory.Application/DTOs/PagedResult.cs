@@ -1,4 +1,4 @@
-﻿namespace SmartInventory.Infrastructure.Common
+﻿namespace SmartInventory.Application.DTOs
 {
     public class PagedResult<T>
     {

@@ -5,9 +5,7 @@ using SmartInventory.Infrastructure.Interfaces;
 
 namespace SmartInventory.Application.Handlers
 {
-    public class GetStockMovementsHandler
-        : IRequestHandler<GetStockMovementsQuery,
-            List<StockMovementDto>>
+    public class GetStockMovementsHandler : IRequestHandler<GetStockMovementsQuery, PagedResult<StockMovementDto>>
     {
         private readonly IStockMovementRepository _repository;
 
@@ -17,14 +15,15 @@ namespace SmartInventory.Application.Handlers
             _repository = repository;
         }
 
-        public async Task<List<StockMovementDto>> Handle(
+        public async Task<PagedResult<StockMovementDto>> Handle(
             GetStockMovementsQuery request,
             CancellationToken cancellationToken)
         {
-            var movements =
-                await _repository.GetAllAsync();
+            var (items, totalCount) = await _repository.GetPagedAsync(
+                request.PageNumber,
+                request.PageSize);
 
-            return movements.Select(x => new StockMovementDto
+            var movements = items.Select(x => new StockMovementDto
             {
                 Id = x.Id,
                 ProductId = x.ProductId,
@@ -36,6 +35,16 @@ namespace SmartInventory.Application.Handlers
                 Notes = x.Notes,
                 CreatedAt = x.CreatedAt
             }).ToList();
+
+            return new PagedResult<StockMovementDto>
+            {
+                Items = movements,
+                Page = request.PageNumber,
+                PageSize = request.PageSize,
+                TotalItems = totalCount,
+                TotalPages = (int)Math.Ceiling(
+                    (double)totalCount / request.PageSize)
+            };
         }
     }
 }

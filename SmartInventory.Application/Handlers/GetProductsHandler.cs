@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using SmartInventory.Application.DTOs;
 using SmartInventory.Application.Queries;
-using SmartInventory.Infrastructure.Common;
 using SmartInventory.Infrastructure.Interfaces;
 
 namespace SmartInventory.Application.Handlers

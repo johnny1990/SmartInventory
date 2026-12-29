@@ -15,13 +15,22 @@ namespace SmartInventory.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<List<StockMovement>> GetAllAsync()
+        public async Task<(List<StockMovement> Items, int TotalCount)> GetPagedAsync(int pageNumber, int pageSize)
         {
-            return await _context.StockMovements
+            var query = _context.StockMovements
+                .AsNoTracking();
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
                 .Include(x => x.Product)
-                .AsNoTracking()
                 .OrderByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.Id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
+
+            return (items, totalCount);
         }
 
         public async Task AddAsync(StockMovement movement)
