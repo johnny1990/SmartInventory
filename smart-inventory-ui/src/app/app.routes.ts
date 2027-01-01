@@ -1,27 +1,35 @@
 import { Routes } from '@angular/router';
-
-import { MainLayoutComponent } from './layout/components/main-layout/main-layout';
+import { authGuard } from './core/auth/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
-    component: MainLayoutComponent,
-    children: [
-      {
-        path: '',
-        redirectTo: 'dashboard',
-        pathMatch: 'full'
-      },
-      {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./features/dashboard/dashboard')
-            .then(m => m.DashboardComponent)
-      },
-      {
-        path: '**',
-        redirectTo: 'dashboard'
-      }
-    ]
+    redirectTo: 'login',
+    pathMatch: 'full'
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login/login')
+        .then(m => m.Login)
+  },
+  {
+  path: '',
+  loadComponent: () =>
+    import('./layout/components/main-layout/main-layout')
+      .then(m => m.MainLayoutComponent),
+  canActivate: [authGuard],
+  children: [
+    {
+      path: 'dashboard',
+      loadComponent: () =>
+        import('./features/dashboard/dashboard')
+          .then(m => m.DashboardComponent)
+    }
+  ]
+},
+  {
+    path: '**',
+    redirectTo: 'login'
   }
 ];
