@@ -25,6 +25,12 @@ export const routes: Routes = [
       loadComponent: () =>
         import('./features/dashboard/dashboard')
           .then(m => m.DashboardComponent)
+    },
+    {
+      path: 'products',
+      loadComponent: () =>
+        import('./features/products/products')
+          .then(m => m.Products)
     }
   ]
 },
